@@ -187,3 +187,7 @@ ufw-extras
 # none of these are required to boot the desktop, but are assumed present
 # by bootstrap.sh's verification steps:
 #   btrfs-progs (mkinitcpio resume_offset lookups)
+
+# --- Network filesystems ---
+# cifs-utils: nazgul SMB automount (see bootstrap.sh)
+cifs-utils

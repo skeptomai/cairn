@@ -407,4 +407,17 @@ if ! tailscale status &>/dev/null; then
   echo "    NOTE: not yet joined to a tailnet -- run 'sudo tailscale up' manually."
 fi
 
+# ---------------------------------------------------------------------------
+# nazgul's Plex SMB share over the tailnet, as an on-demand automount (mounts
+# on first access, drops after 60s idle -- survives sleep/Wi-Fi changes far
+# better than a standing mount). Credentials live in ~/.smbcredentials
+# (username=/password=, mode 600) and are NOT tracked -- create by hand.
+# ---------------------------------------------------------------------------
+
+echo "==> Adding nazgul Plex SMB automount to fstab"
+mkdir -p "$HOME/nazgul/plex"
+grep -qF "$HOME/nazgul/plex" /etc/fstab || echo "//nazgul/Plex $HOME/nazgul/plex cifs credentials=$HOME/.smbcredentials,uid=$(id -u),gid=$(id -g),vers=3.1.1,noauto,_netdev,x-systemd.automount,x-systemd.idle-timeout=60,x-systemd.mount-timeout=15,nofail 0 0" | sudo tee -a /etc/fstab
+[ -f "$HOME/.smbcredentials" ] || echo "    NOTE: ~/.smbcredentials missing -- create it (username=/password=, chmod 600)."
+sudo systemctl daemon-reload
+
 echo "==> bootstrap.sh done. Run setup.sh next to symlink dotfiles into ~/.config."
