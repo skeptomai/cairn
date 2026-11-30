@@ -219,6 +219,19 @@ if ! grep -q 'acpi.ec_no_wakeup=1' /etc/default/limine; then
   sudo limine-update
 fi
 
+# Capture silent hard freezes (2026-11-30: awake-idle freeze after ~44 h, journal just
+# stops at 04:33:18, no oops/Xid, nothing in pstore). CachyOS ships `nowatchdog`, which
+# disables the soft/hard lockup detectors, so panic-on-lockup can't fire until it is
+# removed. With these set, a lockup panics and (efi_pstore) leaves a trace; panic=30
+# reboots afterward. Slightly more idle wakeups than nowatchdog; revert once solved.
+if ! grep -q 'softlockup_panic=1' /etc/default/limine; then
+  echo "    enabling lockup detectors + panic-on-lockup on limine kernel cmdline"
+  sudo sed -i -e '/^KERNEL_CMDLINE\[default\]+=/s/\bnowatchdog \?//' \
+    -e 's|\(KERNEL_CMDLINE\[default\]+="[^"]*\)"|\1 softlockup_panic=1 hardlockup_panic=1 panic=30"|' /etc/default/limine
+  sudo limine-update
+fi
+echo 'kernel.sysrq = 1' | sudo tee /etc/sysctl.d/99-cairn-sysrq.conf >/dev/null
+
 # Lid close -> suspend-then-hibernate (hibernate after 1h). The AX211 wifi wedges after
 # multi-hour s2idle and survives reboots; a real power-off in between avoids it
 # (2026-11-23, docs/suspend-debug-plan.md). Needs the hibernate setup above.
@@ -256,6 +269,15 @@ if lspci -k | grep -qi nvidia; then
   if [ ! -f /etc/modprobe.d/nvidia-power-management.conf ]; then
     echo "    adding NVreg_PreserveVideoMemoryAllocations modprobe option"
     echo 'options nvidia NVreg_PreserveVideoMemoryAllocations=1 NVreg_TemporaryFilePath=/var/tmp' | sudo tee /etc/modprobe.d/nvidia-power-management.conf
+  fi
+
+  # Suspect for the 2026-11-30 silent freeze: fine-grained runtime D3 (the default,
+  # DynamicPowerManagement=3) cycles the dGPU through D3 while awake. 0x00 keeps it in
+  # D0 when awake (costs idle power). Does not affect nvidia-suspend/hibernate/resume.
+  # Separate file so machines that already have the file above still get it.
+  if [ ! -f /etc/modprobe.d/nvidia-no-rtd3.conf ]; then
+    echo "    disabling NVIDIA runtime D3 (NVreg_DynamicPowerManagement=0x00)"
+    echo 'options nvidia NVreg_DynamicPowerManagement=0x00' | sudo tee /etc/modprobe.d/nvidia-no-rtd3.conf
   fi
 
   if [ ! -f /etc/mkinitcpio.conf.d/99-no-nvidia-early-kms.conf ]; then

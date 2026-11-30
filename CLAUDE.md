@@ -73,6 +73,18 @@ mkinitcpio, limine cmdline, root-owned `/etc/greetd/*`) live in
   `suspend-then-hibernate` after 1 h (`systemd/`, installed by `bootstrap.sh`). Don't revert
   to plain suspend without reading `docs/suspend-debug-plan.md` section 5.
   First cycle verified 2026-11-23 (1 h s2idle, 6 h hibernate, clean resume, wifi OK, dGPU off).
+- **Silent awake-idle hard freeze, 2026-11-30** (dGPU re-enabled in BIOS): froze
+  ~11 h after the last clean s2idle resume, rustlock showing, journal just stops
+  at 04:33:18 with no oops/Xid/MCE and empty pstore. It was **not** a failed
+  suspend/hibernate (don't re-investigate sleep first). Staged in `bootstrap.sh`,
+  live after next reboot: `nowatchdog` removed (it disabled the lockup detectors, so
+  panic-on-lockup couldn't fire) + `softlockup_panic=1 hardlockup_panic=1 panic=30`,
+  `kernel.sysrq=1`, and `NVreg_DynamicPowerManagement=0x00` (turns off fine-grained
+  runtime D3; the dGPU was in D3 ~96% of the time, prime unproven suspect). If it
+  freezes again: check `/sys/fs/pstore` and `journalctl -b -1` first. Untried, in
+  order: D3 wake/suspend stress loop (`nvidia-smi -L`, poll
+  `power/runtime_status`), disable `nvidia-powerd`, `i915.enable_psr=0`. Backup of
+  the old cmdline: `/etc/default/limine.bak-2026-11-30`.
 - **Greetd's keyboard layout must match the real sway session's layout
   exactly** — a real, previously-confusing bug (correct passwords looking
   like failed logins because the greeter and the real session were reading
