@@ -46,14 +46,7 @@ input "type:touchpad" {
 # not the new one. The pkill avoids piling up duplicate swayidle daemons
 # (each independently watching idle and firing its own actions) on every
 # reload.
-exec_always pkill -x swayidle; swayidle -w \
-    lock 'pkill -f "[r]un-screensaver.sh" 2>/dev/null; pkill -x ttfx 2>/dev/null; $HOME/.local/share/cairn-repo/lockscreen/lock.sh' \
-    timeout 150 '$HOME/.local/share/cairn-repo/screensaver/launch-screensaver.sh' \
-        resume 'pkill -f "[r]un-screensaver.sh" 2>/dev/null; pkill -x ttfx 2>/dev/null' \
-    timeout 300 'pkill -f "[r]un-screensaver.sh" 2>/dev/null; pkill -x ttfx 2>/dev/null; $HOME/.local/share/cairn-repo/lockscreen/lock.sh' \
-    timeout 600 'swaymsg "output * dpms off"' \
-        resume 'swaymsg "output * dpms on"' \
-    before-sleep 'pkill -f "[r]un-screensaver.sh" 2>/dev/null; pkill -x ttfx 2>/dev/null; $HOME/.local/share/cairn-repo/lockscreen/lock.sh'
+exec_always $HOME/.local/share/cairn-repo/lockscreen/start-swayidle.sh
 # Screensaver plays first; dismissing it (any keypress) hands off directly
 # into the real lock -- see screensaver/launch-screensaver.sh's --lock-on-exit.
 #: Screensaver, then lock on dismiss

@@ -103,6 +103,14 @@ mkinitcpio, limine cmdline, root-owned `/etc/greetd/*`) live in
   install 2026-09-09 — never caught before because prior VM cycles kept
   re-running `bootstrap.sh` on top of an already-`setup.sh`'d machine, where
   the symlink already existed.
+- **Never put `;` in a sway `exec`/`exec_always` line.** Sway splits on `;` as its
+  own command separator, so `exec_always pkill -x swayidle; swayidle ...` runs the
+  pkill and then tries `swayidle` as a *sway* command (`Unknown/invalid command`),
+  and swayidle never starts: no screensaver/lock/DPMS timers. This was the line from
+  `6299e6b` (2026-09-10) until fixed 2026-12-05; the launch now lives in
+  `lockscreen/start-swayidle.sh`. After any idle change, check `pgrep -x swayidle`
+  and `journalctl --user -b | grep "Unknown/invalid"`. A 1 s probe
+  (`swayidle -w timeout 1 'echo IDLE' resume 'echo ACTIVE'`) shows idle detection works.
 - **`kdeglobals-file`** is named that way (not just `kdeglobals`) because it's
   a single file, not a directory, and the existing `link()` helper in
   `setup.sh` assumes directory-shaped sources elsewhere — check `setup.sh`
