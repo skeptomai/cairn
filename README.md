@@ -193,11 +193,15 @@ fullscreen, one instance per connected output — modeled on
 [Omarchy](https://github.com/basecamp/omarchy)'s own screensaver, adapted
 from Hyprland/`hyprctl` to Sway/`swaymsg`. Wired into `sway/config`'s
 `swayidle` chain: it comes up after 150s idle, the actual lock screen takes
-over at 300s (killing the screensaver first if it's still up), and any
-input exits it immediately. Requires the `hypa-ttfx-bin` AUR package
+over at 300s (killing the screensaver first if it's still up). It is a plain
+window, not a session lock, so it **fails closed**: any way it ends — a
+keypress, being killed, or `ttfx` crashing — hands off to the real lock
+(`lockscreen/lock.sh`, single-instance via `flock`), never the bare desktop.
+`$mod+Ctrl+l` kills a wedged screensaver and locks directly; `ttfx` stderr
+and crash exit codes go to `$XDG_RUNTIME_DIR/screensaver-ttfx.log`. Requires the `hypa-ttfx-bin` AUR package
 (installed by `bootstrap.sh`), which provides `ttfx`.
 
-Run it manually any time with `screensaver/launch-screensaver.sh`.
+Run it manually any time with `screensaver/launch-screensaver.sh` (dismissing it locks).
 
 ## Lock screen
 

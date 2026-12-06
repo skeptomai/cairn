@@ -4,17 +4,24 @@
 # ttfx effect on repeat, exiting the moment any key is pressed. Modeled on
 # Omarchy's omarchy-screensaver.
 #
-# Optional $1: path to a lock script to chain into on exit (instead of just
-# quitting to reveal the desktop) -- how "lock" triggers a screensaver first,
-# then the real lock, as one continuous action. See launch-screensaver.sh's
-# --lock-on-exit.
+# Fail closed: EVERY way this script can end -- keypress, SIGTERM/HUP/INT/QUIT
+# (swayidle resume, ghostty closing), or ttfx crashing -- hands off to the real
+# lock instead of revealing the desktop. The screensaver is only a plain
+# window, not a session lock, so a crash that merely closed it would bypass
+# the password. (2026-12-05: ttfx aborted 5s into a screensaver run and the
+# session was lost; see screensaver/launch-screensaver.sh.)
+#
+# $1: lock script to chain into (launch-screensaver.sh always passes
+# lockscreen/lock.sh; falls back to it if run by hand with no argument).
 
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BANNER="$SCRIPT_DIR/cairn.txt"
-LOCK_ON_EXIT="${1:-}"
+LOCK_ON_EXIT="${1:-$SCRIPT_DIR/../lockscreen/lock.sh}"
+LOG="${XDG_RUNTIME_DIR:-/tmp}/screensaver-ttfx.log"
 
 cleanup() {
+  trap '' SIGINT SIGTERM SIGHUP SIGQUIT   # don't re-enter while handing off
   pkill -x ttfx 2>/dev/null
   # Deliberately does NOT try to kill sibling screensaver instances on other
   # outputs here (single-output machine, not needed). A `pgrep -f
@@ -28,10 +35,7 @@ cleanup() {
   # (which already tracks what it spawned) rather than pattern-matching
   # from inside an instance that can't safely distinguish "sibling script"
   # from "my own hosting terminal."
-  if [ -n "$LOCK_ON_EXIT" ]; then
-    exec "$LOCK_ON_EXIT"
-  fi
-  exit 0
+  exec "$LOCK_ON_EXIT"
 }
 trap cleanup SIGINT SIGTERM SIGHUP SIGQUIT
 
@@ -52,7 +56,7 @@ while true; do
   ttfx -i "$BANNER" \
     --frame-rate 60 --canvas-width 0 --canvas-height 0 --reuse-canvas \
     --anchor-canvas c --anchor-text c \
-    --random-effect --no-eol --no-restore-cursor &
+    --random-effect --no-eol --no-restore-cursor 2>>"$LOG" &
   ttfx_pid=$!
 
   while kill -0 "$ttfx_pid" 2>/dev/null; do
@@ -60,4 +64,13 @@ while true; do
       cleanup
     fi
   done
+
+  # ttfx exited by itself. 0 = effect finished, loop for another. Anything
+  # else (e.g. 134 = abort) is a crash: log it and lock rather than spin or
+  # leave a dead black window up.
+  wait "$ttfx_pid"; rc=$?
+  if [ "$rc" -ne 0 ]; then
+    echo "$(date -Is) ttfx exited rc=$rc -- locking" >>"$LOG"
+    cleanup
+  fi
 done

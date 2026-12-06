@@ -7,30 +7,18 @@
 # Wired into sway/config's swayidle timeout chain -- not meant to be run
 # interactively, though `./launch-screensaver.sh` works fine for testing.
 #
+# The screensaver ALWAYS hands off to the real lock when it ends (keypress,
+# kill, or ttfx crash) -- see run-screensaver.sh. It is a plain window, not a
+# session lock, so it must never be able to reveal the desktop on its own.
+#
 # Usage:
-#   ./launch-screensaver.sh                 idle-timeout / preview behavior:
-#                                            any keypress just dismisses it
-#   ./launch-screensaver.sh --lock-on-exit   "lock" behavior: the screensaver
-#                                            plays first, and dismissing it
-#                                            (any keypress) hands off directly
-#                                            into the real lock (lockscreen/
-#                                            lock.sh) instead of revealing the
-#                                            desktop. Note this is NOT an
-#                                            actual session lock by itself --
-#                                            it's a plain window, so there's a
-#                                            brief window where the screen is
-#                                            covered but not yet genuinely
-#                                            locked. Deliberately not used for
-#                                            lid-close/before-sleep, which
-#                                            need to lock instantly.
+#   ./launch-screensaver.sh                 play screensaver; any key -> lock
+#   ./launch-screensaver.sh --lock-on-exit  same (kept for old callers)
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-LOCK_ON_EXIT=""
-if [ "${1:-}" = "--lock-on-exit" ]; then
-  LOCK_ON_EXIT="$SCRIPT_DIR/../lockscreen/lock.sh"
-fi
+LOCK_ON_EXIT="$SCRIPT_DIR/../lockscreen/lock.sh"
 
 # Already running (one or more outputs) -- don't stack a second set.
 pgrep -f 'run-screensaver\.sh' &>/dev/null && exit 0

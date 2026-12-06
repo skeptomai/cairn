@@ -8,6 +8,12 @@
 # here so they don't flash on whatever terminal happens to still be
 # visible during handoff (e.g. the screensaver's ghostty window, when
 # reached via screensaver/run-screensaver.sh's --lock-on-exit chain).
+#
+# Single-instance via flock: several paths can race to lock at once (the
+# screensaver's fail-closed chain, swayidle's own lock stage, lid close). fd 9
+# survives the exec, so the lock is held for rustlock's lifetime.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rustlock.flock"
+flock -n 9 || exit 0
 exec rustlock \
   --screenshots \
   --clock \
