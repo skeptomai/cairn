@@ -197,6 +197,7 @@ for_window [app_id="emacs"] move container to workspace number $ws8, workspace n
 for_window [app_id="com.mitchellh.ghostty" title="btop"] floating enable, resize set 900 650, move position center
 for_window [app_id="blueman-manager"] floating enable, resize set 700 500, move position center
 for_window [app_id="waypaper"] floating enable, resize set 1000 700, move position center
+for_window [app_id="freecad"] move container to workspace number $ws6, workspace number $ws6
 # ghostty's --class only affects X11 WM_CLASS, not the Wayland app_id it
 # actually reports here -- match on title instead (ghostty titles a -e
 # window with the command it's running).
