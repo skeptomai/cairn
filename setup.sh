@@ -61,6 +61,9 @@ link mimeapps.list mimeapps.list
 link waypaper/greeter-config.ini waypaper/greeter-config.ini
 link chromium-flags.conf chromium-flags.conf
 link elephant/menus elephant/menus
+# Only the drop-in file, not the whole ~/.config/wireplumber dir (WirePlumber
+# may keep other local drop-ins there).
+link wireplumber/wireplumber.conf.d/51-bluetooth-priority.conf wireplumber/wireplumber.conf.d/51-bluetooth-priority.conf
 # Only quickcss.css is symlinked -- the rest of ~/.config/vesktop/settings/
 # (settings.json, session data, caches) is live Vesktop/Vencord state, not
 # something this repo should own or overwrite.
