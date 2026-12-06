@@ -423,3 +423,12 @@ mkdir -p ~/.config/sway/local.conf.d
 echo 'output "Virtual-1" resolution 1920x1080' > ~/.config/sway/local.conf.d/vm-resolution.conf
 swaymsg reload
 ```
+
+## CachyOS guest with a Niri session (2026-12-06)
+
+A CachyOS guest on plain QEMU needs two things this doc's libvirt recipe
+doesn't have: the `drm-module-awaiter-generator` masked (else the guest drops
+to emergency mode on virtio) and a 3D-accelerated virtio GPU (else Niri has no
+renderer and shows a black screen). Full write-up, symptoms, and the offline
+`qemu-nbd` method for reading a dead VM's journal: `docs/niri-noctalia-vm.md`.
+Untested: the libvirt equivalents of the virgl setup.
