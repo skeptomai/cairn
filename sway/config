@@ -106,6 +106,10 @@ bindsym $mod+shift+d exec vesktop
 bindsym $mod+Shift+q reload
 #: Power menu
 bindsym $mod+Shift+e exec wlogout
+# Physical power button (logind ignores a short press, see systemd/logind-power.conf).
+# Toggle: pressing again closes the menu. No --locked: while rustlock is up the
+# session lock swallows it, so the button can't power off a locked machine.
+bindsym XF86PowerOff exec 'pkill -x wlogout || wlogout'
 #: File manager
 bindsym $mod+e exec thunar
 #: Browser

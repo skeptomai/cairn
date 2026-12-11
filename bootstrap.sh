@@ -237,6 +237,8 @@ echo 'kernel.sysrq = 1' | sudo tee /etc/sysctl.d/99-cairn-sysrq.conf >/dev/null
 # (2026-11-23, docs/suspend-debug-plan.md). Needs the hibernate setup above.
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 sudo install -Dm644 "$REPO_DIR/systemd/logind-lid.conf" /etc/systemd/logind.conf.d/10-cairn-lid.conf
+# Power button: short press -> wlogout menu via sway (logind ignores it), long press -> poweroff.
+sudo install -Dm644 "$REPO_DIR/systemd/logind-power.conf" /etc/systemd/logind.conf.d/10-cairn-power.conf
 sudo install -Dm644 "$REPO_DIR/systemd/sleep-hibernate.conf" /etc/systemd/sleep.conf.d/10-cairn-hibernate.conf
 
 cat <<'EOF'
