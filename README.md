@@ -419,6 +419,24 @@ stray real file left over from a prior setup):
 ls -la ~/.config/waybar
 ```
 
+### Emacs org export to PDF fails with `File 'ulem.sty' not found`
+
+`org-latex-export-to-pdf` (and `org-export-latex-to-pdf`) adds
+`\usepackage[normalem]{ulem}` for strikethrough/underline. On Arch, `ulem.sty`
+(and `soul.sty`) ship in `texlive-plaingeneric`, which is *not* pulled in by
+`texlive-latexextra`, so the export dies with `! LaTeX Error: File 'ulem.sty'
+not found.` and "Emergency stop" (pdflatex is waiting for input it can't get).
+The TeX Live groups the org exports need are listed in `packages.txt` under
+"TeX / org-mode PDF export". Fix on an existing machine:
+
+```bash
+sudo pacman -S texlive-plaingeneric
+```
+
+For any other missing `.sty`, `pacman -F <file>.sty` names the package.
+Found 2026-12-20, when the compile of a 2-page org export succeeded
+immediately after installing it.
+
 ## Maintenance
 
 ```bash

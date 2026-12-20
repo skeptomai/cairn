@@ -199,3 +199,16 @@ cifs-utils
 #   2026-12-19), no tracked config.
 claude-desktop
 prusa-slicer
+
+# --- TeX / org-mode PDF export (Emacs org-latex-export-to-pdf) ---
+# texlive-plaingeneric is the easy one to miss: it provides ulem.sty and
+# soul.sty, which org's default LaTeX preamble loads, and texlive-latexextra
+# does not depend on it (org export fails with "File `ulem.sty' not found").
+# `pacman -F <file>.sty` names the package for any other missing style file.
+texlive-basic
+texlive-bin
+texlive-fontsrecommended
+texlive-latexextra
+texlive-latexrecommended
+texlive-luatex
+texlive-plaingeneric
