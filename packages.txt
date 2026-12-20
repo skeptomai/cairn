@@ -191,3 +191,11 @@ ufw-extras
 # --- Network filesystems ---
 # cifs-utils: nazgul SMB automount (see bootstrap.sh)
 cifs-utils
+
+# --- Applications ---
+# claude-desktop: Claude Desktop, in the cachyos repo (pulls qemu/edk2-ovmf/
+#   virtiofsd for the Cowork VM). Runs on Wayland; no tracked config.
+# prusa-slicer: 3D-printing slicer; runs natively on Wayland here (verified
+#   2026-12-19), no tracked config.
+claude-desktop
+prusa-slicer
