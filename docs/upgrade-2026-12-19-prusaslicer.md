@@ -109,3 +109,14 @@ all of the following and repair whatever the upgrade changed:**
 - **Not yet done:** reboot into 7.3.9-1 and the checklist above (hibernate
   round trip, suspend, nvidia, initramfs contents). Running kernel is still
   7.3.6-3 until then. Initramfs contents were not inspected pre-reboot.
+- 19:58 **Hibernate round trip on 7.3.9-1 (dGPU enabled): passed.** `systemctl hibernate`
+  -> `PM: hibernation entry`, S4 snapshot, nvidia-hibernate/-resume services ran,
+  resumed into the same session (same boot_id, `HibernateLocation` EFI var consumed,
+  wifi reconnected, `nvidia-smi -L` sees the RTX 5070, dGPU runtime_status active,
+  swayidle running). Boot checks before it: kernel 7.3.9-1, BootOrder `0002,0000`,
+  `resume=`/`resume_offset=` intact, 3 nvidia sleep services enabled, no nvidia in
+  initramfs. Not yet done: suspend test, `suspend-then-hibernate` lid cycle.
+- 20:05 **Plain s2idle suspend on 7.3.9-1: passed.** ~7 min asleep (`PM: suspend entry
+  (s2idle)` -> `suspend exit`), no wake loop in the journal, iwlwifi came back and
+  reassociated in ~5 s, bluetooth controller powered, dGPU active, swayidle running.
+  Still untested: lid-close `suspend-then-hibernate` cycle.
