@@ -212,3 +212,8 @@ texlive-latexextra
 texlive-latexrecommended
 texlive-luatex
 texlive-plaingeneric
+# kicad: EDA suite (repo pkg, v10). kicad-cli is used for ERC/DRC/exports.
+# kicad-library-3d is large; drop it if you don't need 3D models/renders.
+kicad
+kicad-library
+kicad-library-3d
