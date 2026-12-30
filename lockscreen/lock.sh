@@ -14,7 +14,7 @@
 # survives the exec, so the lock is held for rustlock's lifetime.
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rustlock.flock"
 flock -n 9 || exit 0
-exec rustlock \
+rustlock \
   --screenshots \
   --clock \
   --effect-blur 7x5 \
@@ -31,4 +31,16 @@ exec rustlock \
   --fade-in 0.3 \
   --wrong-password-duration 800 \
   --pam-service rustlock \
-  >/dev/null 2>&1
+  >/dev/null 2>&1 &
+lock_pid=$!
+
+# Only tear down the screensaver once the session lock has had time to engage.
+# The saver window keeps focus until then, so keystrokes typed during rustlock's
+# startup (screenshot, blur) go to a dying terminal, not the app underneath.
+# If rustlock died on startup, leave the saver up rather than reveal the desktop.
+sleep 1
+if kill -0 "$lock_pid" 2>/dev/null; then
+  pkill -f '[r]un-screensaver.sh' 2>/dev/null
+  pkill -x ttfx 2>/dev/null
+fi
+wait "$lock_pid"

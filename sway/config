@@ -47,20 +47,20 @@ input "type:touchpad" {
 # (each independently watching idle and firing its own actions) on every
 # reload.
 exec_always $HOME/.local/share/cairn-repo/lockscreen/start-swayidle.sh
-# Screensaver plays first; dismissing it (any keypress) hands off directly
-# into the real lock -- see screensaver/launch-screensaver.sh's --lock-on-exit.
-#: Screensaver, then lock on dismiss
-bindsym $mod+l exec 'pkill -f "[r]un-screensaver.sh" 2>/dev/null; pkill -x ttfx 2>/dev/null; $HOME/.local/share/cairn-repo/screensaver/launch-screensaver.sh --lock-on-exit'
+# Screensaver plays at 150s; any key just dismisses it (no lock). The real lock
+# engages at 300s, and lock.sh only kills the screensaver once the lock is up.
+#: Lock now
+bindsym $mod+l exec $HOME/.local/share/cairn-repo/lockscreen/lock.sh
 # On-demand screensaver trigger (no swayidle timeout, just the same launch
 # script the 150s idle stage calls) -- for previewing it without waiting.
-#: Screensaver (dismiss -> lock)
+#: Screensaver (any key dismisses, no lock)
 bindsym $mod+Shift+l exec $HOME/.local/share/cairn-repo/screensaver/launch-screensaver.sh
 # Escape hatch: kill any screensaver/ttfx and lock directly. The screensaver
 # is a plain window (not a session lock), so this works even if its pty is
 # wedged and it ignores keys; it fails closed (you land on the password
 # prompt, never the bare desktop).
 #: Kill screensaver and lock
-bindsym $mod+Ctrl+l exec 'pkill -f "[r]un-screensaver.sh" 2>/dev/null; pkill -x ttfx 2>/dev/null; $HOME/.local/share/cairn-repo/lockscreen/lock.sh'
+bindsym $mod+Ctrl+l exec $HOME/.local/share/cairn-repo/lockscreen/lock.sh
 # Lock immediately on lid close, not just before-sleep -- suspend can lag
 # behind the physical lid switch (inhibitors, systemd-logind delay), during
 # which the screen would otherwise stay unlocked. No --locked flag: sway

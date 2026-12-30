@@ -7,13 +7,14 @@
 # Wired into sway/config's swayidle timeout chain -- not meant to be run
 # interactively, though `./launch-screensaver.sh` works fine for testing.
 #
-# The screensaver ALWAYS hands off to the real lock when it ends (keypress,
-# kill, or ttfx crash) -- see run-screensaver.sh. It is a plain window, not a
-# session lock, so it must never be able to reveal the desktop on its own.
+# A keypress or kill just dismisses it (no lock); the real lock comes from
+# swayidle's 300s stage, and lockscreen/lock.sh kills the screensaver only once
+# the session lock is up. Only a ttfx crash locks from here -- see
+# run-screensaver.sh. It is a plain window, not a session lock.
 #
 # Usage:
-#   ./launch-screensaver.sh                 play screensaver; any key -> lock
-#   ./launch-screensaver.sh --lock-on-exit  same (kept for old callers)
+#   ./launch-screensaver.sh                 play screensaver; any key dismisses
+#   ./launch-screensaver.sh --lock-on-exit  same (flag ignored, kept for old callers)
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

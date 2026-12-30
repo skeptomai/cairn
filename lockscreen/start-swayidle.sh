@@ -13,10 +13,10 @@ CAIRN="$HOME/.local/share/cairn-repo"
 STOP_SAVER='pkill -f "[r]un-screensaver.sh" 2>/dev/null; pkill -x ttfx 2>/dev/null'
 
 exec swayidle -w \
-    lock "$STOP_SAVER; $CAIRN/lockscreen/lock.sh" \
+    lock "$CAIRN/lockscreen/lock.sh" \
     timeout 150 "$CAIRN/screensaver/launch-screensaver.sh" \
         resume "$STOP_SAVER" \
-    timeout 300 "$STOP_SAVER; $CAIRN/lockscreen/lock.sh" \
+    timeout 300 "$CAIRN/lockscreen/lock.sh" \
     timeout 600 'swaymsg "output * dpms off"' \
         resume 'swaymsg "output * dpms on"' \
-    before-sleep "$STOP_SAVER; $CAIRN/lockscreen/lock.sh"
+    before-sleep "$CAIRN/lockscreen/lock.sh"

@@ -20,6 +20,17 @@ BANNER="$SCRIPT_DIR/cairn.txt"
 LOCK_ON_EXIT="${1:-$SCRIPT_DIR/../lockscreen/lock.sh}"
 LOG="${XDG_RUNTIME_DIR:-/tmp}/screensaver-ttfx.log"
 
+# Dismissal (keypress, or swayidle resume/lock.sh killing us): just exit. The
+# desktop is not locked yet during the 150-300s window by design, and lock.sh
+# only kills us AFTER the session lock is up, so nothing leaks.
+dismiss() {
+  trap '' SIGINT SIGTERM SIGHUP SIGQUIT
+  pkill -x ttfx 2>/dev/null
+  exit 0
+}
+
+# Crash path only: ttfx died on its own, so lock rather than leave a dead
+# black window (or nothing) over an unlocked desktop.
 cleanup() {
   trap '' SIGINT SIGTERM SIGHUP SIGQUIT   # don't re-enter while handing off
   pkill -x ttfx 2>/dev/null
@@ -37,7 +48,7 @@ cleanup() {
   # from "my own hosting terminal."
   exec "$LOCK_ON_EXIT"
 }
-trap cleanup SIGINT SIGTERM SIGHUP SIGQUIT
+trap dismiss SIGINT SIGTERM SIGHUP SIGQUIT
 
 printf '\033]11;rgb:00/00/00\007'   # black background
 tput civis                          # hide cursor
@@ -61,7 +72,7 @@ while true; do
 
   while kill -0 "$ttfx_pid" 2>/dev/null; do
     if read -r -n1 -t1; then
-      cleanup
+      dismiss
     fi
   done
 
